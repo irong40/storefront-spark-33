@@ -8,14 +8,37 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { CartItem } from "./CartItem";
 import { Link } from "react-router-dom";
+import { useRef } from "react";
 import { ShoppingBag } from "lucide-react";
 
 export function CartDrawer() {
+  const opener = useRef<HTMLElement | null>(null);
   const { items, subtotal, isOpen, closeCart, itemCount } = useCart();
 
   return (
     <Sheet open={isOpen} onOpenChange={closeCart}>
-      <SheetContent className="flex flex-col w-full sm:max-w-lg">
+      <SheetContent
+        className="flex flex-col w-full sm:max-w-lg"
+        aria-describedby={undefined}
+        onOpenAutoFocus={() => {
+          const active = document.activeElement;
+          opener.current =
+            active instanceof HTMLElement && active !== document.body
+              ? active
+              : null;
+        }}
+        onCloseAutoFocus={(event) => {
+          // The cart is shared across routes and has no Radix SheetTrigger.
+          const target = opener.current;
+          const fallback = document.getElementById("shopping-cart-trigger");
+          if (target?.isConnected || fallback) {
+            event.preventDefault();
+            if (target?.isConnected) target.focus();
+            if (document.activeElement !== target) fallback?.focus();
+          }
+          opener.current = null;
+        }}
+      >
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <ShoppingBag className="h-5 w-5" />

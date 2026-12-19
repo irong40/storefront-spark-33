@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ShoppingCart, User, Settings } from "lucide-react";
 import logo from "@/assets/logo-transparent.png";
 import logoWebp from "@/assets/logo-transparent.webp";
@@ -86,7 +86,9 @@ export function Header() {
           {/* Cart */}
           <button
             onClick={openCart}
+            id="shopping-cart-trigger"
             aria-label="Open shopping cart"
+            aria-haspopup="dialog"
             className="relative w-11 h-11 rounded-full bg-brand-cream-dark flex items-center justify-center transition-all hover:bg-brand-terracotta hover:text-white"
           >
             <ShoppingCart className="h-5 w-5" />
@@ -105,7 +107,7 @@ export function Header() {
               asChild
               className="rounded-full hover:bg-brand-cream-dark"
             >
-              <Link to="/admin">
+              <Link to="/admin" aria-label="Admin">
                 <Settings className="h-5 w-5 text-brand-olive" />
               </Link>
             </Button>
@@ -118,7 +120,10 @@ export function Header() {
             asChild
             className="rounded-full hover:bg-brand-cream-dark hidden sm:flex"
           >
-            <Link to={user ? "/account" : "/auth"}>
+            <Link
+              to={user ? "/account" : "/auth"}
+              aria-label={user ? "My account" : "Sign in"}
+            >
               <User className="h-5 w-5 text-brand-olive" />
             </Link>
           </Button>
@@ -157,8 +162,10 @@ export function Header() {
             </SheetTrigger>
             <SheetContent
               side="right"
-              className="w-full bg-background p-8 pt-24"
+              className="w-full overflow-y-auto bg-background p-8 pt-24"
+              aria-describedby={undefined}
             >
+              <SheetTitle className="sr-only">Site navigation</SheetTitle>
               <nav className="flex flex-col gap-6">
                 {navLinks.map((link) => (
                   <Link

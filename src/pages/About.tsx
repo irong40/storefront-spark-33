@@ -365,7 +365,7 @@ export default function About() {
           <h2 className="text-3xl font-heading font-bold mb-4">
             Ready to Taste the Difference?
           </h2>
-          <p className="text-white/80 text-lg max-w-2xl mx-auto mb-8">
+          <p className="text-white text-lg max-w-2xl mx-auto mb-8">
             Join thousands of customers who have made fresh juice a daily
             ritual.
           </p>

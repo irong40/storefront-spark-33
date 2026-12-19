@@ -368,7 +368,7 @@ export default function Auth() {
           {/* Guest Checkout */}
           <p className="text-center text-muted-foreground mt-6">
             Just want to order?{" "}
-            <Link to="/products" className="text-primary hover:underline">
+            <Link to="/products" className="text-primary underline underline-offset-2">
               Continue as guest
             </Link>
           </p>

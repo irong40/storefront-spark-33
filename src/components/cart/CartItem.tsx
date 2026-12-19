@@ -39,7 +39,11 @@ export function CartItem({ item }: CartItemProps) {
 
   return (
     <div className="flex gap-4">
-      <Link to={`/products/${product.slug}`} className="shrink-0">
+      <Link
+        to={`/products/${product.slug}`}
+        className="shrink-0"
+        aria-label={product.name}
+      >
         <div className="h-20 w-20 rounded-lg bg-secondary flex items-center justify-center overflow-hidden">
           {isGiftCard && !product.image_url ? (
             <Gift className="h-8 w-8 text-muted-foreground" />
@@ -112,7 +116,7 @@ export function CartItem({ item }: CartItemProps) {
           ${itemPrice.toFixed(2)} each
         </p>
 
-        <div className="flex items-center gap-2 mt-2">
+        <div className="flex flex-wrap items-center gap-2 mt-2">
           <Button
             variant="outline"
             size="icon"
@@ -139,6 +143,7 @@ export function CartItem({ item }: CartItemProps) {
             size="icon"
             className="h-8 w-8 text-destructive hover:text-destructive"
             onClick={() => removeItem(item.id)}
+            aria-label={`Remove ${product.name} from cart`}
             disabled={isMutating}
           >
             <Trash2 className="h-4 w-4" />

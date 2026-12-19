@@ -1,4 +1,5 @@
-import { useProducts, Product } from "@/hooks/use-products";
+import { useId } from "react";
+import { useProducts, type Product } from "@/hooks/use-products";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -18,6 +19,7 @@ export function FlavorSelector({
   onFlavorsChange,
   excludeCategorySlug,
 }: FlavorSelectorProps) {
+  const groupId = useId();
   const { data: productsData, isLoading } = useProducts();
   const products = productsData?.products;
 
@@ -59,6 +61,7 @@ export function FlavorSelector({
   };
 
   const removeFlavor = (productId: string) => {
+    document.getElementById(`${groupId}-${productId}`)?.focus();
     onFlavorsChange(selectedFlavors.filter((f) => f.id !== productId));
   };
 
@@ -76,7 +79,12 @@ export function FlavorSelector({
     <div className="space-y-4">
       {/* Selected Flavors Summary */}
       <div>
-        <div className="flex items-center justify-between mb-2">
+        <div
+          className="flex flex-wrap items-center justify-between gap-x-2 mb-2"
+          aria-live="polite"
+          aria-atomic="true"
+          id={`${groupId}-count`}
+        >
           <h4 className="font-semibold text-sm">
             Selected Flavors ({selectedFlavors.length}/{maxFlavors})
           </h4>
@@ -93,12 +101,14 @@ export function FlavorSelector({
               <Badge
                 key={flavor.id}
                 variant="secondary"
-                className="pl-3 pr-1 py-1 flex items-center gap-1"
+                className="pl-3 pr-1 py-1 flex items-center gap-1 hover:bg-brand-berry-dark"
               >
                 {flavor.name}
                 <button
                   onClick={() => removeFlavor(flavor.id)}
-                  className="ml-1 hover:bg-destructive/20 rounded-full p-0.5"
+                  type="button"
+                  aria-label={`Remove ${flavor.name}`}
+                  className="ml-1 hover:bg-black/20 rounded-full p-1.5"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -113,11 +123,20 @@ export function FlavorSelector({
       </div>
 
       {/* Available Flavors Grid */}
-      <div className="border rounded-xl p-4 max-h-64 overflow-y-auto space-y-2">
-        <h4 className="font-semibold text-sm mb-3 sticky top-0 bg-background pb-2">
+      <div
+        role="group"
+        aria-labelledby={`${groupId}-heading`}
+        aria-describedby={`${groupId}-count`}
+        className="border rounded-xl p-4 max-h-64 overflow-y-auto space-y-2 scroll-pt-12"
+      >
+        <h4
+          id={`${groupId}-heading`}
+          className="font-semibold text-sm mb-3 sticky top-0 z-10 bg-background pb-2"
+        >
           Available Juices
         </h4>
         {availableFlavors.map((product) => {
+          const controlId = `${groupId}-${product.id}`;
           const isSelected = !!selectedFlavors.find((f) => f.id === product.id);
           const isDisabled =
             !isSelected && selectedFlavors.length >= maxFlavors;
@@ -125,16 +144,17 @@ export function FlavorSelector({
           return (
             <div
               key={product.id}
-              className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-all ${
+              className={`relative flex items-center gap-3 p-2 rounded-lg transition-all ${
                 isSelected
-                  ? "bg-primary/10 border border-primary"
+                  ? "bg-primary/5 border border-primary"
                   : isDisabled
-                    ? "opacity-50 cursor-not-allowed"
+                    ? "cursor-not-allowed"
                     : "hover:bg-muted"
               }`}
-              onClick={() => !isDisabled && handleFlavorToggle(product)}
             >
               <Checkbox
+                id={controlId}
+                className="relative z-[1] h-6 w-6"
                 checked={isSelected}
                 disabled={isDisabled}
                 onCheckedChange={() =>
@@ -142,11 +162,14 @@ export function FlavorSelector({
                 }
               />
               <div className="flex-1 min-w-0">
-                <Label className="cursor-pointer font-medium text-sm">
+                <Label
+                  htmlFor={controlId}
+                  className="cursor-pointer font-medium text-sm after:absolute after:inset-0"
+                >
                   {product.name}
                 </Label>
                 {product.short_description && (
-                  <p className="text-xs text-muted-foreground truncate">
+                  <p className="text-xs text-muted-foreground break-words">
                     {product.short_description}
                   </p>
                 )}

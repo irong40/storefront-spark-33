@@ -214,7 +214,7 @@ export default function ProductDetail() {
       <Layout>
         <div className="container px-4 py-12">
           <Skeleton className="h-8 w-32 mb-8" />
-          <div className="grid lg:grid-cols-2 gap-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             <Skeleton className="aspect-square rounded-2xl" />
             <div className="space-y-4">
               <Skeleton className="h-10 w-3/4" />
@@ -314,7 +314,7 @@ export default function ProductDetail() {
           </BreadcrumbList>
         </Breadcrumb>
 
-        <div className="grid lg:grid-cols-2 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* Product Image */}
           <div className="relative">
             <div className="aspect-square rounded-3xl bg-brand-kraft border-2 border-brand-terracotta/20 shadow-lg flex items-center justify-center overflow-hidden">
@@ -394,14 +394,14 @@ export default function ProductDetail() {
                         px-4 py-2 rounded-xl border-2 transition-all font-medium text-sm
                         ${
                           selectedVariantId === variant.id
-                            ? "border-brand-berry bg-brand-berry/5 text-brand-berry"
+                            ? "border-brand-berry bg-brand-berry/5 text-brand-berry-dark"
                             : "border-brand-warm-gray/20 text-brand-brown hover:border-brand-olive hover:text-brand-olive bg-white"
                         }
                       `}
                     >
                       {variant.size_name}
                       {variant.is_subscription && (
-                        <span className="block text-xs font-normal opacity-80">
+                        <span className="block text-xs font-normal">
                           {variant.subscription_interval}
                         </span>
                       )}
@@ -427,7 +427,7 @@ export default function ProductDetail() {
                         px-4 py-2 rounded-xl border-2 transition-all font-medium text-sm
                         ${
                           selectedSizeId === size.id
-                            ? "border-brand-berry bg-brand-berry/5 text-brand-berry"
+                            ? "border-brand-berry bg-brand-berry/5 text-brand-berry-dark"
                             : "border-brand-warm-gray/20 text-brand-brown hover:border-brand-olive hover:text-brand-olive bg-white"
                         }
                       `}
@@ -572,7 +572,7 @@ export default function ProductDetail() {
                       aria-pressed={selectedDressing === option}
                       className={`px-4 py-2 rounded-xl border-2 transition-all font-medium text-sm ${
                         selectedDressing === option
-                          ? "border-brand-berry bg-brand-berry/5 text-brand-berry"
+                          ? "border-brand-berry bg-brand-berry/5 text-brand-berry-dark"
                           : "border-brand-warm-gray/20 text-brand-brown hover:border-brand-olive hover:text-brand-olive bg-white"
                       }`}
                     >

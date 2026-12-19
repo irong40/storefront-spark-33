@@ -15,7 +15,7 @@ export function CTA() {
         <h2 className="text-3xl md:text-4xl font-heading font-bold mb-4">
           Ready to Feel <span className="font-script">Amazing?</span>
         </h2>
-        <p className="text-white/80 text-lg max-w-2xl mx-auto mb-8">
+        <p className="text-white text-lg max-w-2xl mx-auto mb-8">
           Join thousands of happy customers who have made fresh juice a part of
           their daily wellness routine.
         </p>

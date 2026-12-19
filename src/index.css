@@ -20,7 +20,7 @@
     /* Accent - Subtle Luxury */
     --color-champagne: 40 35% 74%;
     --color-blush: 10 33% 86%;
-    --color-terracotta: 30 38% 62%;
+    --color-terracotta: 30 38% 34%;
 
     /* Main theme tokens */
     --background: var(--color-ivory);
@@ -126,6 +126,7 @@
     --ring: 95 12% 50%;
 
     --brand-cream: 0 0% 15%;
+    --brand-terracotta: 30 40% 75%;
     --brand-berry: 95 15% 55%;
 
     --sidebar-background: 0 0% 10%;
