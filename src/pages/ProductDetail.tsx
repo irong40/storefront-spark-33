@@ -644,7 +644,7 @@ export default function ProductDetail() {
             {product.features && product.features.length > 0 && (
               <div className="mb-8">
                 <h2 className="font-heading font-semibold text-lg text-brand-brown mb-3">
-                  Benefits
+                  Product details
                 </h2>
                 <ul className="space-y-2">
                   {product.features.map((feature, index) => (

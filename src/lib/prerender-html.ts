@@ -474,7 +474,7 @@ ${
 }
 ${
   product.features && product.features.length
-    ? `<h2 class="font-heading font-semibold text-lg text-brand-brown mb-3">Benefits</h2>
+    ? `<h2 class="font-heading font-semibold text-lg text-brand-brown mb-3">Product details</h2>
 <ul class="mb-8 space-y-2 text-muted-foreground">${product.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>`
     : ""
 }
