@@ -1800,15 +1800,7 @@ export default function Checkout() {
               )}
 
               <p className="text-xs text-muted-foreground text-center mt-4">
-                By placing your order, you agree to our{" "}
-                <Link to="/terms" className="underline">
-                  Terms of Service
-                </Link>{" "}
-                and{" "}
-                <Link to="/privacy-policy" className="underline">
-                  Privacy Policy
-                </Link>
-                .
+                By placing your order, you agree to our terms and conditions.
               </p>
             </div>
           </div>

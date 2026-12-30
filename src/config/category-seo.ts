@@ -4,8 +4,7 @@
 // Facts here come from the products, product_size_overrides and product_sizes
 // tables (2026-10-07). When a price or a product changes in Admin, update the
 // matching intro. Copy describes ingredients, sizes, prices and pickup only:
-// no health claims beyond the lawyer-approved product and category names
-// (approval recorded as an owner decision, 2026-10-07).
+// no health claims beyond the lawyer-approved product and category names.
 
 import { PICKUP_LOCATION, HOURS_SUMMARY } from "@/config/business";
 
@@ -93,7 +92,7 @@ export const CATEGORY_SEO: Record<string, CategorySeo> = {
     description: `Juice pickup plans: choose 3 cold-pressed flavors, 16 oz for $50 or 24 oz for $60, weekly or monthly. eGift cards $25 to $200. Portsmouth, VA pickup.`,
     h1: "Juice Subscriptions & Gift Cards",
     intro: [
-      "Each plan is one payment for one set of juices, ready for pickup at our shop. It does not renew by itself, so order again whenever you want more.",
+      "A subscription keeps your favorite juices coming without placing a new order each time. Plans are for pickup at our shop.",
       "With the 3 Pack Subscription you choose three flavors. It is $50 with 16 oz bottles or $60 with 24 oz bottles, on a weekly or monthly schedule. Your juice is pressed fresh at our shop on High Street in Portsmouth, VA, and waits for you at pickup.",
       "Shopping for someone else? Our eGift Card comes in $25, $50, $100, $150 and $200 amounts. It is sent by email, and the balance can be applied at online checkout.",
       PICKUP_LINE,

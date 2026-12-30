@@ -31,7 +31,6 @@
     { "source": "/contact", "destination": "/app-shell" },
     { "source": "/privacy-policy", "destination": "/app-shell" },
     { "source": "/terms", "destination": "/app-shell" },
-    { "source": "/accessibility", "destination": "/app-shell" },
     { "source": "/checkout", "destination": "/app-shell" },
     { "source": "/order-confirmation/:id", "destination": "/app-shell" },
     { "source": "/auth", "destination": "/app-shell" },

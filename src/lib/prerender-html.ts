@@ -31,7 +31,6 @@ import {
   HOME_HERO,
   NOT_FOUND_PAGE,
   PAGE_SEO,
-  ACCESSIBILITY_PAGE,
   PRIVACY_PAGE,
   PRODUCTS_PAGE,
   TERMS_PAGE,
@@ -246,7 +245,7 @@ ${social ? `<ul class="mt-4 space-y-1">${social}</ul>` : ""}
 <h2 class="text-sm font-semibold uppercase tracking-widest mb-4">Visit Us</h2>
 <address class="not-italic text-white/70">${esc(PICKUP_LOCATION_NAME)}<br />${esc(a.line1)}<br />${esc(a.city)}, ${esc(a.state)} ${esc(a.zip)}<br /><a href="${esc(telHref(phone))}">${esc(phone)}</a><br /><a href="mailto:${esc(email)}">${esc(email)}</a></address>
 <p class="mt-2 text-white/70">${hoursLines(b).map(esc).join("<br />")}</p>
-<ul class="mt-4 flex gap-4 text-white/70"><li><a href="/about">About Us</a></li><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/terms">Terms of Service</a></li><li><a href="/accessibility">Accessibility</a></li></ul>
+<ul class="mt-4 flex gap-4 text-white/70"><li><a href="/about">About Us</a></li><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/terms">Terms of Service</a></li></ul>
 </div>
 </div>
 </footer>`;
@@ -548,14 +547,6 @@ export function prerenderPages(shell: string, data: PrerenderData): PrerenderedP
       "terms.html",
       { ...PAGE_SEO.terms, canonicalPath: "/terms" },
       legalBody(TERMS_PAGE),
-    ),
-    page(
-      shell,
-      data,
-      "/accessibility",
-      "accessibility.html",
-      { ...PAGE_SEO.accessibility, canonicalPath: "/accessibility" },
-      legalBody(ACCESSIBILITY_PAGE),
     ),
     // Served by Vercel with a 404 status for any path nothing else matches.
     // NotFound.tsx uses location.pathname, which has no fixed value here.

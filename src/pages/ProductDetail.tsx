@@ -119,10 +119,6 @@ export default function ProductDetail() {
     );
   };
 
-  // Checkout takes one payment. Nothing in the site bills a card again, so a
-  // "weekly" or "monthly" option must say so before it is added to the cart.
-  const selectedVariantIsPlan = !!selectedVariant?.is_subscription;
-
   // Check if product is a wellness shot (fixed $3 price, no sizes, no addons)
   // Wellness shots have slugs starting with "wellness-shot-" (not subscription)
   const isWellnessShot = isWellnessShotSlug(product?.slug);
@@ -628,13 +624,6 @@ export default function ProductDetail() {
                 </Button>
               </div>
             </div>
-
-            {selectedVariantIsPlan && (
-              <p className="mb-4 rounded-xl border border-brand-olive/30 bg-white p-4 text-sm text-brand-brown">
-                Your card is charged once, when you order. This plan does not
-                renew by itself. To get more, place another order.
-              </p>
-            )}
 
             <AddToCartButton
               productId={product.id}

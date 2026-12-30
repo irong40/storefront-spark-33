@@ -356,15 +356,8 @@ export default function Auth() {
                   </Button>
 
                   <p className="text-xs text-muted-foreground text-center">
-                    By creating an account, you agree to our{" "}
-                    <Link to="/terms" className="underline">
-                      Terms of Service
-                    </Link>{" "}
-                    and{" "}
-                    <Link to="/privacy-policy" className="underline">
-                      Privacy Policy
-                    </Link>
-                    .
+                    By creating an account, you agree to our terms and privacy
+                    policy.
                   </p>
                 </form>
               </TabsContent>

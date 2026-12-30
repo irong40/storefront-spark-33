@@ -13,7 +13,7 @@
  *                             ".html" destination does not resolve)
  *   index.html                /            (home)
  *   products.html             /products    (also answers ?category=...)
- *   about.html, contact.html, privacy-policy.html, terms.html, accessibility.html
+ *   about.html, contact.html, privacy-policy.html, terms.html
  *   products/<slug>.html      every product that is active AND is_available
  *   404.html                  served with a 404 status for unknown paths
  *
