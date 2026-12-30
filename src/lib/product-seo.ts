@@ -15,9 +15,13 @@ const TITLE_MAX = 60;
 const DESCRIPTION_MIN = 140;
 const DESCRIPTION_MAX = 155;
 
-/** Categories whose products are bottled cold-pressed juice. */
+/**
+ * Categories whose products are bottled cold-pressed juice. These must match
+ * categories.slug in the database and JUICE_SIZE_CATEGORIES in
+ * supabase/functions/process-payment/checkout-order.ts, or sizes lose their price.
+ */
 export const JUICE_CATEGORY_SLUGS = new Set([
-  "sweet-treats",
+  "fruit-blends",
   "energy-immunity-booster",
   "detox-fat-burners",
 ]);

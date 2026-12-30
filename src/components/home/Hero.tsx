@@ -6,13 +6,7 @@ import { useFeaturedProducts, useProducts } from "@/hooks/use-products";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { HOME_HERO } from "@/config/page-content";
-
-// Categories whose products are juice blends (same set the size picker uses).
-const JUICE_CATEGORY_SLUGS = new Set([
-  "sweet-treats",
-  "energy-immunity-booster",
-  "detox-fat-burners",
-]);
+import { JUICE_CATEGORY_SLUGS } from "@/lib/product-seo";
 
 export function Hero() {
   const { data: products, isLoading } = useFeaturedProducts();

@@ -23,6 +23,7 @@ import {
 import { ProductImage } from "@/components/ui/ProductImage";
 import { PageSeo } from "@/components/PageSeo";
 import {
+  JUICE_CATEGORY_SLUGS,
   SITE_URL,
   jsonLdString,
   productDescription,
@@ -82,12 +83,9 @@ export default function ProductDetail() {
     // Default to 16 oz only for juice categories; everything else (food,
     // wellness shots, detox packages, subscriptions, uncategorized) uses
     // product.price and ignores global juice sizes.
-    const JUICE_CATEGORIES = new Set([
-      "sweet-treats",
-      "energy-immunity-booster",
-      "detox-fat-burners",
-    ]);
-    const isJuiceCategory = JUICE_CATEGORIES.has(product?.category?.slug ?? "");
+    const isJuiceCategory = JUICE_CATEGORY_SLUGS.has(
+      product?.category?.slug ?? "",
+    );
     if (
       isJuiceCategory &&
       !product?.variants?.length &&
@@ -131,12 +129,7 @@ export default function ProductDetail() {
   // Only these three categories may use the global product_sizes price
   // table. Every other category (food, wellness-shots, detox-packages,
   // subscriptions, uncategorized) must fall back to product.price.
-  const JUICE_CATEGORIES_FOR_SIZES = new Set([
-    "sweet-treats",
-    "energy-immunity-booster",
-    "detox-fat-burners",
-  ]);
-  const allowsGlobalSize = JUICE_CATEGORIES_FOR_SIZES.has(
+  const allowsGlobalSize = JUICE_CATEGORY_SLUGS.has(
     product?.category?.slug ?? "",
   );
 
@@ -199,9 +192,7 @@ export default function ProductDetail() {
     !isWellnessShot &&
     !isDetoxPackage &&
     product?.category?.slug &&
-    ["sweet-treats", "energy-immunity-booster", "detox-fat-burners"].includes(
-      product.category.slug,
-    );
+    JUICE_CATEGORY_SLUGS.has(product.category.slug);
 
   // Determine if we should show size selector
   // NOT for wellness shots (fixed $3), NOT for detox packages (fixed packages),

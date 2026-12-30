@@ -54,12 +54,12 @@ export const CATEGORY_SEO: Record<string, CategorySeo> = {
       PICKUP_LINE,
     ],
   },
-  "sweet-treats": {
-    title: "Sweet Treats Fruit Juices | imPRESSive Portsmouth",
+  "fruit-blends": {
+    title: "Fruit Blends Juices | imPRESSive Portsmouth",
     description: `Fruit-forward cold-pressed juices: berries, kiwi, mango, pomegranate, watermelon. 10 oz from $9. Made fresh in Portsmouth, VA. Order online for pickup.`,
-    h1: "Sweet Treats: Fruit-Forward Cold-Pressed Juices",
+    h1: "Fruit Blends: Fruit-Forward Cold-Pressed Juices",
     intro: [
-      "Sweet Treats are our fruit-first juices, and a good place to start if you are new to cold-pressed juice.",
+      "Fruit Blends are our fruit-first juices, and a good place to start if you are new to cold-pressed juice.",
       "Pomegranate PEARadise is pomegranate, pear, apple and pineapple. Kiwi Kwencher is kiwi, strawberry, apple, mango and pineapple. Apple Mango Tango is apple, mango, pineapple and ginger. Very Berry is strawberry, blueberry, raspberry, apple and lime. Summer Breeze is watermelon, pineapple and mint.",
       "Every bottle is cold-pressed at our shop on High Street in Portsmouth, VA. Very Berry and Summer Breeze come in 10 oz ($9), 16 oz ($11) and 24 oz ($14). The other blends also come in half gallons ($40) and gallons ($80).",
       PICKUP_LINE,

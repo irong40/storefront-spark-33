@@ -28,6 +28,15 @@ Deno.test("price precedence: override > juice size > product", () => {
   assertEquals(subtotal, 30);
 });
 
+Deno.test("fruit blends charge the size the customer picked", () => {
+  const tango = { name: "Apple Mango Tango", price: 7, category: { slug: "fruit-blends" } };
+  const sizes = [["10 oz", 9], ["16 oz", 11], ["24 oz", 14], ["1/2 Gallon", 40], ["Gallon", 80]] as const;
+  for (const [name, price] of sizes) {
+    const { lines, subtotal } = priceCart([juice({ product: tango, size: { price, name } })], new Map(), new Map());
+    assertEquals([lines[0].size_name, lines[0].unit_price, subtotal], [name, price, price * lines[0].quantity]);
+  }
+});
+
 Deno.test("non-juice categories ignore a stale global size", () => {
   const { lines } = priceCart([
     juice({ product: { name: "Wrap", price: 11, category: { slug: "food" } }, size: { price: 5, name: "16 oz" } }),

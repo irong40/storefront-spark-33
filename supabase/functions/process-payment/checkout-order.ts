@@ -6,8 +6,9 @@
 // Anything else (food, wellness-shots, detox-packages, subscriptions,
 // uncategorized) must ignore size.price even if a stale cart row carries
 // a size_id — fall through to product.price instead.
+// Must match categories.slug and JUICE_CATEGORY_SLUGS in src/lib/product-seo.ts.
 export const JUICE_SIZE_CATEGORIES = new Set([
-  "sweet-treats",
+  "fruit-blends",
   "energy-immunity-booster",
   "detox-fat-burners",
 ]);
