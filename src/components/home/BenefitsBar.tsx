@@ -13,7 +13,7 @@ export function BenefitsBar() {
   return (
     <section
       aria-label="What goes into our juice"
-      className="relative bg-brand-olive py-4 pr-14 overflow-hidden"
+      className="relative bg-brand-olive py-4 pl-14 overflow-hidden"
     >
       <div className="animate-scroll flex gap-16">
         {/* Duplicate for seamless loop; screen readers hear one copy */}
@@ -30,7 +30,7 @@ export function BenefitsBar() {
           </div>
         ))}
       </div>
-      <div className="absolute inset-y-0 right-0 flex items-center bg-brand-olive px-3">
+      <div className="absolute inset-y-0 left-0 flex items-center bg-brand-olive px-3">
         <MotionToggle />
       </div>
     </section>

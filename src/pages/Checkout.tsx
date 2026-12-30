@@ -1423,8 +1423,9 @@ export default function Checkout() {
 
             {/* Notes */}
             <div>
-              <h2 className="text-xl font-semibold mb-4">Order Notes</h2>
+              <h2 id="order-notes-heading" className="text-xl font-semibold mb-4">Order Notes</h2>
               <Textarea
+                aria-labelledby="order-notes-heading"
                 name="notes"
                 value={formData.notes}
                 onChange={handleChange}
@@ -1572,6 +1573,7 @@ export default function Checkout() {
                 </h3>
                 <div className="flex gap-2">
                   <Input
+                    aria-label="Gift card code"
                     placeholder="GC-XXXX-XXXX-XXXX"
                     value={giftCardCode}
                     onChange={(e) => {

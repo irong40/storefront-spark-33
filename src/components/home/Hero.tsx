@@ -217,7 +217,7 @@ export function Hero() {
                           {product.name}
                         </div>
                         <div className="text-[10px] tracking-[0.1em] uppercase text-taupe">
-                          Cold-Pressed Juice
+                          {product.category?.name}
                         </div>
                       </Link>
                     );
