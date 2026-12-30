@@ -1076,6 +1076,13 @@ export type Database = {
           status: string
         }[]
       }
+      claim_user_cart: {
+        Args: { p_session_id: string }
+        Returns: {
+          id: string
+          session_id: string
+        }[]
+      }
       cleanup_old_sync_logs: { Args: never; Returns: undefined }
       generate_gift_card_code: { Args: never; Returns: string }
       generate_reward_code: { Args: never; Returns: string }

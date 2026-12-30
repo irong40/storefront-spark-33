@@ -12,6 +12,7 @@ import type { Json } from "@/integrations/supabase/types";
 import type { Product } from "@/hooks/use-products";
 import { toast } from "sonner";
 import { logger } from "@/lib/logger";
+import { useAuth } from "@/contexts/AuthContext";
 
 export interface GiftCardData {
   recipientEmail: string;
@@ -171,6 +172,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [isMutating, setIsMutating] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [cartId, setCartId] = useState<string | null>(null);
+  // session_id stored on the loaded cart. A signed-in customer's cart may have been
+  // saved under an older session than this browser's, and process-payment finds the
+  // cart by session_id, so checkout must send this one.
+  const [cartSessionId, setCartSessionId] = useState<string | null>(null);
+  const { user, isLoading: authLoading } = useAuth();
+  const userId = user?.id ?? null;
+  const prevUserIdRef = useRef<string | null>(null);
 
   // Mutex: prevent concurrent mutations from racing each other.
   // All mutation calls enqueue themselves and run sequentially.
@@ -357,65 +365,89 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // fast +/- clicks) into a single network round-trip after 300 ms of quiet.
   const [debouncedFetch, cancelDebouncedFetch] = debounce(fetchCartItems, 300);
 
+  // Load the cart, and load it again whenever the customer signs in or out. RLS
+  // ties a cart to its user, so the cart loaded before signing in is unusable after.
   useEffect(() => {
+    if (authLoading) return;
+
+    let cancelled = false;
+    const signedOut = prevUserIdRef.current !== null && userId === null;
+    prevUserIdRef.current = userId;
+
+    setCartId(null);
+    setCartSessionId(null);
+
+    if (signedOut) {
+      // Don't leave the account's cart on screen, or reachable by its session id.
+      setItems([]);
+      localStorage.removeItem(SESSION_KEY);
+    }
+    const browserSessionId = getSessionId();
+
+    async function loadCart(): Promise<{ id: string; session_id: string }> {
+      if (userId) {
+        // Returns this user's cart, with this browser's guest cart merged into it.
+        const { data, error } = await supabase
+          .rpc("claim_user_cart", { p_session_id: browserSessionId })
+          .single();
+        if (error) throw error;
+        return data;
+      }
+
+      const findGuestCart = async () => {
+        const { data, error } = await supabase
+          .from("carts")
+          .select("id, session_id")
+          .eq("session_id", browserSessionId)
+          .maybeSingle();
+        if (error) throw error;
+        return data;
+      };
+      const existing = await findGuestCart();
+      if (existing) return existing;
+
+      const { data: created, error: insertErr } = await supabase
+        .from("carts")
+        .insert({ session_id: browserSessionId })
+        .select("id, session_id")
+        .single();
+      if (insertErr) {
+        // Another tab or an overlapping load created it first.
+        const raced = insertErr.code === "23505" ? await findGuestCart() : null;
+        if (raced) return raced;
+        throw insertErr;
+      }
+      return created;
+    }
+
     async function initCart() {
       setIsLoading(true);
       try {
-        const { data: authData } = await supabase.auth.getUser();
-        const userId = authData?.user?.id ?? null;
-
-        // Look up existing cart. For authed users, match by user_id so the
-        // row passes the "Authenticated users can read own carts" RLS policy;
-        // for anon users, match by session_id.
-        const lookup = supabase.from("carts").select("id");
-        const { data: cart } = await (userId
-          ? lookup.eq("user_id", userId)
-          : lookup.eq("session_id", sessionId)
-        )
-          .maybeSingle();
-
-        let resolvedCart = cart;
-
-        if (!resolvedCart) {
-          // Include user_id when authenticated so the returning SELECT is
-          // allowed by RLS (otherwise PostgREST returns 403 with empty body).
-          const insertPayload: { session_id: string; user_id?: string } = {
-            session_id: sessionId,
-          };
-          if (userId) insertPayload.user_id = userId;
-
-          const { data: newCart, error: insertErr } = await supabase
-            .from("carts")
-            .insert(insertPayload)
-            .select("id")
-            .single();
-          if (insertErr) throw insertErr;
-          resolvedCart = newCart;
-        }
-
-        if (resolvedCart) {
-          setCartId(resolvedCart.id);
-          // Initial load is not debounced — fetch immediately
-          await fetchCartItems(resolvedCart.id);
-        }
+        const cart = await loadCart();
+        if (cancelled) return;
+        setCartId(cart.id);
+        setCartSessionId(cart.session_id);
+        // Initial load is not debounced — fetch immediately
+        await fetchCartItems(cart.id);
       } catch (error) {
         logger.error("Error initializing cart:", error);
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     }
 
     initCart();
 
     return () => {
-      // On unmount, cancel any pending debounced fetch and abort in-flight requests
+      cancelled = true;
+      // Cancel any pending debounced fetch and abort in-flight requests
       cancelDebouncedFetch();
       if (fetchAbortRef.current) {
         fetchAbortRef.current.abort();
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId]);
+  }, [sessionId, userId, authLoading]);
 
   // Enqueue a mutation: waits for any running mutation to complete first,
   // then runs the provided async work, then triggers a debounced re-fetch.
@@ -631,7 +663,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         items,
         itemCount,
         subtotal,
-        sessionId,
+        sessionId: cartSessionId ?? sessionId,
         isLoading,
         isMutating,
         isOpen,
