@@ -12,7 +12,7 @@ import type { Json } from "@/integrations/supabase/types";
 import type { Product } from "@/hooks/use-products";
 import { toast } from "sonner";
 import { logger } from "@/lib/logger";
-import { SESSION_KEY, getSessionId } from "@/lib/cart-session";
+import { SESSION_KEY, openCartSession } from "@/lib/cart-session";
 import { useAuth } from "@/contexts/AuthContext";
 import { reorderRow, type ReorderItem } from "@/lib/reorder";
 
@@ -153,7 +153,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // Key format: "add:<productId>", "update:<itemId>", "remove:<itemId>"
   const pendingOps = useRef(new Set<string>());
 
-  const sessionId = getSessionId();
+  // Set once per load, not per render: a new session mid-visit would strand the open cart.
+  const [sessionId, setSessionId] = useState(openCartSession);
 
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -343,7 +344,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setItems([]);
       localStorage.removeItem(SESSION_KEY);
     }
-    const browserSessionId = getSessionId();
+    const browserSessionId = openCartSession();
+    setSessionId(browserSessionId);
 
     async function loadCart(): Promise<{ id: string; session_id: string }> {
       if (userId) {
@@ -421,7 +423,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId, userId, authLoading]);
+  }, [userId, authLoading]);
 
   function retryLoad() {
     if (startLoadRef.current) cartLoadRef.current = startLoadRef.current();

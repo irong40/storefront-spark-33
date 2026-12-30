@@ -20,7 +20,7 @@ interface StoredSession {
   created: number;
 }
 
-export function getSessionId(): string {
+function getSessionId(): string {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
     if (raw) {
@@ -54,18 +54,18 @@ export function getSessionId(): string {
   return session.id;
 }
 
-/**
- * The saved session id, or null. Unlike getSessionId this never starts a new
- * session, so a request made just after the 24 hours are up still names the
- * cart that is open on the page.
- */
-export function savedSessionId(): string | null {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(SESSION_KEY) ?? "null");
-    return typeof parsed?.id === "string" && isValidUUID(parsed.id)
-      ? parsed.id
-      : null;
-  } catch {
-    return null;
-  }
+// The session of the cart open in this tab. Storage is shared by every tab and
+// can move to a new session (sign-out elsewhere, 24 hours passing) while this
+// tab still has the old cart on screen, so requests must not read it from there.
+let openSessionId: string | null = null;
+
+/** Starts, or picks up, this browser's session for the cart this tab is loading. */
+export function openCartSession(): string {
+  openSessionId = getSessionId();
+  return openSessionId;
+}
+
+/** The session id to send with cart requests: the open cart's. */
+export function openCartSessionId(): string | null {
+  return openSessionId;
 }
