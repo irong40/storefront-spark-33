@@ -31,6 +31,8 @@ export function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const cartCountLabel = itemCount > 99 ? "99+" : String(itemCount);
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
@@ -87,14 +89,18 @@ export function Header() {
           <button
             onClick={openCart}
             id="shopping-cart-trigger"
-            aria-label="Open shopping cart"
+            aria-label={
+              itemCount > 0
+                ? `Open shopping cart, ${cartCountLabel} ${itemCount === 1 ? "item" : "items"}`
+                : "Open shopping cart"
+            }
             aria-haspopup="dialog"
             className="relative w-11 h-11 rounded-full bg-brand-cream-dark flex items-center justify-center transition-all hover:bg-brand-terracotta hover:text-white"
           >
             <ShoppingCart className="h-5 w-5" />
             {itemCount > 0 && (
               <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-brand-berry text-white text-xs font-bold flex items-center justify-center">
-                {itemCount > 99 ? "99+" : itemCount}
+                {cartCountLabel}
               </span>
             )}
           </button>

@@ -37,6 +37,7 @@ const About = lazy(() => import("./pages/About"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const Terms = lazy(() => import("./pages/Terms"));
+const Accessibility = lazy(() => import("./pages/Accessibility"));
 
 // Private and transactional pages: rendered with a robots noindex tag so they
 // stay out of search results even when a crawler reaches them by a link.
@@ -95,6 +96,7 @@ const App = () => (
                 <Route path="/admin" element={noindex("Admin", <Admin />)} />
                 <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                 <Route path="/terms" element={<Terms />} />
+                <Route path="/accessibility" element={<Accessibility />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>

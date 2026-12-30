@@ -1032,9 +1032,10 @@ export default function Checkout() {
                     required
                     disabled={isSubmitting || paymentComplete}
                     aria-invalid={!!formErrors.email}
+                    aria-describedby={formErrors.email ? "email-error" : undefined}
                   />
                   {formErrors.email && (
-                    <p className="text-sm text-destructive">{formErrors.email}</p>
+                    <p id="email-error" role="alert" className="text-sm text-destructive">{formErrors.email}</p>
                   )}
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
@@ -1176,9 +1177,10 @@ export default function Checkout() {
                       href="https://www.google.com/maps/search/?api=1&query=719+High+St+Portsmouth+VA+23704"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-brand-berry hover:underline text-xs font-medium inline-block mt-1"
+                      className="text-brand-berry-dark underline text-xs font-medium inline-block mt-1"
                     >
-                      Open in Maps →
+                      Open in Maps
+                      <span className="sr-only"> (opens in a new tab)</span> →
                     </a>
                   </div>
                 </div>
@@ -1525,7 +1527,8 @@ export default function Checkout() {
 
           {/* Order Summary */}
           <div>
-            <div className="bg-secondary/30 rounded-2xl p-6 sticky top-24">
+            {/* The tinted panel needs darker secondary text to reach 4.5:1. */}
+            <div className="bg-secondary/30 rounded-2xl p-6 sticky top-24 [--muted-foreground:0_0%_28%]">
               <h2 className="text-xl font-semibold mb-4">Order Summary</h2>
 
               <div className="space-y-4 mb-6">
@@ -1795,7 +1798,15 @@ export default function Checkout() {
               )}
 
               <p className="text-xs text-muted-foreground text-center mt-4">
-                By placing your order, you agree to our terms and conditions.
+                By placing your order, you agree to our{" "}
+                <Link to="/terms" className="underline">
+                  Terms of Service
+                </Link>{" "}
+                and{" "}
+                <Link to="/privacy-policy" className="underline">
+                  Privacy Policy
+                </Link>
+                .
               </p>
             </div>
           </div>

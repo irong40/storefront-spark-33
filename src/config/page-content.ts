@@ -4,7 +4,11 @@
 // copy into static HTML for crawlers that do not run JavaScript. Keeping it in
 // one module means the prerendered HTML and the live page say the same thing.
 
-import { HOURS_SUMMARY } from "@/config/business";
+import {
+  BUSINESS_EMAIL,
+  BUSINESS_PHONE,
+  HOURS_SUMMARY,
+} from "@/config/business";
 
 export interface PageSeoEntry {
   title: string;
@@ -40,6 +44,11 @@ export const PAGE_SEO = {
     title: "Terms of Service",
     description:
       "The terms that apply when you use the imPRESSive Juice Bar website and place orders for pickup in Portsmouth, VA.",
+  },
+  accessibility: {
+    title: "Accessibility",
+    description:
+      "How imPRESSive Juice Bar works to make this website usable for everyone, and how to reach us if something gets in your way.",
   },
   notFound: {
     title: "Page Not Found",
@@ -128,6 +137,27 @@ export const TERMS_PAGE: LegalPage = {
     {
       heading: "Contact Us",
       body: "For questions about these terms, contact us at the email or address on our Contact page.",
+    },
+  ],
+};
+
+export const ACCESSIBILITY_PAGE: LegalPage = {
+  h1: "Accessibility",
+  updated: "Last updated: December 2026",
+  intro:
+    "We want everyone to be able to read our menu and place an order, including people who use a screen reader, a keyboard or other assistive technology.",
+  sections: [
+    {
+      heading: "What We Are Working Toward",
+      body: "Our goal is for this website to meet the Web Content Accessibility Guidelines (WCAG) 2.1, Level AA. We test our pages and fix the problems we find. Some parts, such as the card payment form and maps, are provided by other companies, and we do not control how they are built.",
+    },
+    {
+      heading: "Moving Content",
+      body: "The home page has banners that scroll and juice cards that change. Use the pause button on the banner to stop them. They start paused if your device is set to reduce motion.",
+    },
+    {
+      heading: "Get Help or Report a Problem",
+      body: `If any part of this website is hard for you to use, call us at ${BUSINESS_PHONE} (${HOURS_SUMMARY}) or email ${BUSINESS_EMAIL}. Tell us which page you were on and what happened, and we will help you with your order.`,
     },
   ],
 };

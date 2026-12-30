@@ -48,8 +48,8 @@
     --accent: var(--color-champagne);
     --accent-foreground: var(--color-charcoal);
     
-    /* Destructive - Errors */
-    --destructive: 0 84% 60%;
+    /* Destructive - Errors. Dark enough for 4.5:1 as text on ivory and stone. */
+    --destructive: 0 72% 40%;
     --destructive-foreground: 0 0% 100%;
     
     /* Border and input */
@@ -213,4 +213,21 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--color-charcoal));
+}
+
+/* Keyboard focus is always visible. currentColor contrasts with whatever the
+   element sits on, including the dark footer. Components that draw their own
+   ring opt out with focus-visible:outline-none. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+/* WCAG 2.2.2: the moving banners stop on request or when the device asks for
+   less motion. See src/hooks/use-motion-paused.ts. */
+.motion-paused .animate-scroll,
+.motion-paused .animate-marquee {
+  animation-play-state: paused;
 }

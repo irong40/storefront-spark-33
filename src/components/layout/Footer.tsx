@@ -174,12 +174,15 @@ export function Footer() {
             {business?.business_name || "imPRESSive Juice Bar"}. All rights
             reserved.
           </p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap gap-6">
             <a href="/privacy-policy" className="hover:text-white transition-colors">
               Privacy Policy
             </a>
             <a href="/terms" className="hover:text-white transition-colors">
               Terms of Service
+            </a>
+            <a href="/accessibility" className="hover:text-white transition-colors">
+              Accessibility
             </a>
           </div>
         </div>

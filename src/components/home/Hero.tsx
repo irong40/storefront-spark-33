@@ -6,6 +6,7 @@ import { useFeaturedProducts, useProducts } from "@/hooks/use-products";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { HOME_HERO } from "@/config/page-content";
+import { useMotionPaused } from "@/hooks/use-motion-paused";
 import { JUICE_CATEGORY_SLUGS } from "@/lib/product-seo";
 
 export function Hero() {
@@ -54,9 +55,11 @@ export function Hero() {
     [products],
   );
 
+  const motionPaused = useMotionPaused();
+
   // Independent timers for each card
   useEffect(() => {
-    if (!products || products.length <= 3) return;
+    if (motionPaused || !products || products.length <= 3) return;
 
     const timer1 = setInterval(() => rotateCard(0), 20000); // 20 seconds
     const timer2 = setInterval(() => rotateCard(1), 25000); // 25 seconds
@@ -67,7 +70,7 @@ export function Hero() {
       clearInterval(timer2);
       clearInterval(timer3);
     };
-  }, [products, rotateCard]);
+  }, [products, rotateCard, motionPaused]);
 
   const getProduct = (cardPosition: number) => {
     if (!products || products.length === 0) return null;
@@ -214,7 +217,7 @@ export function Hero() {
                           {product.name}
                         </div>
                         <div className="text-[10px] tracking-[0.1em] uppercase text-taupe">
-                          {posSlot === 0 ? "Signature Elixir" : posSlot === 1 ? "Energizing" : "Antioxidant"}
+                          Cold-Pressed Juice
                         </div>
                       </Link>
                     );

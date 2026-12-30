@@ -171,7 +171,7 @@ export default {
         "float-card": "float-card var(--float-duration, 25s) ease-in-out var(--float-delay, 0s) infinite",
         "scroll": "scroll 20s linear infinite",
         "marquee": "marquee 30s linear infinite",
-        "logo-float": "logo-float 3s ease-in-out infinite",
+        "logo-float": "logo-float 3s ease-in-out 1",
       },
       transitionTimingFunction: {
         "ease-out-expo": "cubic-bezier(0.16, 1, 0.3, 1)",

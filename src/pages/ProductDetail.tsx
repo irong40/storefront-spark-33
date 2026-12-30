@@ -119,6 +119,10 @@ export default function ProductDetail() {
     );
   };
 
+  // Checkout takes one payment. Nothing in the site bills a card again, so a
+  // "weekly" or "monthly" option must say so before it is added to the cart.
+  const selectedVariantIsPlan = !!selectedVariant?.is_subscription;
+
   // Check if product is a wellness shot (fixed $3 price, no sizes, no addons)
   // Wellness shots have slugs starting with "wellness-shot-" (not subscription)
   const isWellnessShot = isWellnessShotSlug(product?.slug);
@@ -370,12 +374,19 @@ export default function ProductDetail() {
             {/* Variants / Options Selector */}
             {product.variants && product.variants.length > 0 && (
               <div className="mb-8">
-                <span className="font-medium text-brand-brown block mb-3">
+                <span
+                  id="option-group-label"
+                  className="font-medium text-brand-brown block mb-3"
+                >
                   {product.slug === "egift-card"
                     ? "Select Amount:"
                     : "Select Option:"}
                 </span>
-                <div className="flex flex-wrap gap-3">
+                <div
+                  role="group"
+                  aria-labelledby="option-group-label"
+                  className="flex flex-wrap gap-3"
+                >
                   {product.variants.map((variant) => (
                     <button
                       key={variant.id}
@@ -405,10 +416,17 @@ export default function ProductDetail() {
             {/* Standard Size Selector (for regular products, NOT wellness shots) */}
             {showSizeSelector && (
               <div className="mb-8">
-                <span className="font-medium text-brand-brown block mb-3">
+                <span
+                  id="size-group-label"
+                  className="font-medium text-brand-brown block mb-3"
+                >
                   Size:
                 </span>
-                <div className="flex flex-wrap gap-3">
+                <div
+                  role="group"
+                  aria-labelledby="size-group-label"
+                  className="flex flex-wrap gap-3"
+                >
                   {globalSizes.map((size) => (
                     <button
                       key={size.id}
@@ -610,6 +628,13 @@ export default function ProductDetail() {
                 </Button>
               </div>
             </div>
+
+            {selectedVariantIsPlan && (
+              <p className="mb-4 rounded-xl border border-brand-olive/30 bg-white p-4 text-sm text-brand-brown">
+                Your card is charged once, when you order. This plan does not
+                renew by itself. To get more, place another order.
+              </p>
+            )}
 
             <AddToCartButton
               productId={product.id}
