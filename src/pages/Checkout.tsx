@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { Layout } from "@/components/layout/Layout";
 import { useCart } from "@/contexts/CartContext";
+import { CartNotLoaded } from "@/components/cart/CartNotLoaded";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -184,7 +185,15 @@ export default function Checkout() {
   useDocumentTitle("Checkout");
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { items, subtotal, clearCart, isLoading: cartLoading, sessionId } = useCart();
+  const {
+    items,
+    subtotal,
+    clearCart,
+    isLoading: cartLoading,
+    loadFailed: cartLoadFailed,
+    retryLoad: retryCartLoad,
+    sessionId,
+  } = useCart();
   const { user, profile } = useAuth();
   const {
     checkBalance,
@@ -964,6 +973,16 @@ export default function Checkout() {
       setIsSubmitting(false);
     }
   };
+
+  if (items.length === 0 && (cartLoading || cartLoadFailed)) {
+    return (
+      <Layout>
+        <div className="container px-4 py-20">
+          <CartNotLoaded failed={cartLoadFailed} onRetry={retryCartLoad} />
+        </div>
+      </Layout>
+    );
+  }
 
   if (items.length === 0) {
     return (

@@ -586,6 +586,7 @@ export type Database = {
         Row: {
           addons: Json | null
           created_at: string | null
+          dressing: string | null
           id: string
           is_subscription: boolean | null
           order_id: string | null
@@ -601,6 +602,7 @@ export type Database = {
         Insert: {
           addons?: Json | null
           created_at?: string | null
+          dressing?: string | null
           id?: string
           is_subscription?: boolean | null
           order_id?: string | null
@@ -616,6 +618,7 @@ export type Database = {
         Update: {
           addons?: Json | null
           created_at?: string | null
+          dressing?: string | null
           id?: string
           is_subscription?: boolean | null
           order_id?: string | null

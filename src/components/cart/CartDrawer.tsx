@@ -7,13 +7,23 @@ import {
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { CartItem } from "./CartItem";
+import { CartNotLoaded } from "./CartNotLoaded";
 import { Link } from "react-router-dom";
 import { useRef } from "react";
 import { ShoppingBag } from "lucide-react";
 
 export function CartDrawer() {
   const opener = useRef<HTMLElement | null>(null);
-  const { items, subtotal, isOpen, closeCart, itemCount } = useCart();
+  const {
+    items,
+    subtotal,
+    isOpen,
+    closeCart,
+    itemCount,
+    isLoading,
+    loadFailed,
+    retryLoad,
+  } = useCart();
 
   return (
     <Sheet open={isOpen} onOpenChange={closeCart}>
@@ -46,7 +56,9 @@ export function CartDrawer() {
           </SheetTitle>
         </SheetHeader>
 
-        {items.length === 0 ? (
+        {items.length === 0 && (isLoading || loadFailed) ? (
+          <CartNotLoaded failed={loadFailed} onRetry={retryLoad} />
+        ) : items.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center p-6">
             <ShoppingBag className="h-12 w-12 text-muted-foreground mb-4" />
             <p className="text-lg font-medium">Your cart is empty</p>

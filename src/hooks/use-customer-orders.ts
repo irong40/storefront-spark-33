@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { useAuth } from "@/contexts/AuthContext";
 
 export interface CustomerOrderItem {
@@ -9,6 +10,10 @@ export interface CustomerOrderItem {
   product_price: number;
   quantity: number;
   total: number;
+  size_name: string | null;
+  addons: Json | null;
+  selected_flavors: Json | null;
+  dressing: string | null;
 }
 
 export interface CustomerOrder {
@@ -45,7 +50,11 @@ export function useCustomerOrders() {
             product_name,
             product_price,
             quantity,
-            total
+            total,
+            size_name,
+            addons,
+            selected_flavors,
+            dressing
           )
         `,
         )

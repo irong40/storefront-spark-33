@@ -67,6 +67,7 @@ export function allowsGlobalSize(product: PricedProduct): boolean {
   return JUICE_CATEGORY_SLUGS.has(product.category?.slug ?? "");
 }
 
+/** Sizes appear only where they change the price that checkout charges. */
 export function showsSizeSelector(product: PricedProduct, sizeCount: number): boolean {
   const slug = product.slug;
   return (
@@ -75,7 +76,7 @@ export function showsSizeSelector(product: PricedProduct, sizeCount: number): bo
     sizeCount > 0 &&
     !isWellnessShotSlug(slug) &&
     !isDetoxPackageSlug(slug) &&
-    product.category?.slug !== "food" &&
+    allowsGlobalSize(product) &&
     (flavorSelectionLimit(slug) === 0 || slug === "4-pack-sample-box")
   );
 }
@@ -86,11 +87,7 @@ export function offeredPrices(product: PricedProduct, sizes: PricedSize[]): numb
   if (product.variants && product.variants.length > 0) {
     return product.variants.map((v) => Number(v.price));
   }
-  if (
-    product.slug !== GIFT_CARD_SLUG &&
-    allowsGlobalSize(product) &&
-    showsSizeSelector(product, sizes.length)
-  ) {
+  if (showsSizeSelector(product, sizes.length)) {
     return sizes.map((s) => Number(s.price));
   }
   return [Number(product.price)];
@@ -132,11 +129,7 @@ export function priceOptions(
       price: Number(v.price),
     }));
   }
-  if (
-    product.slug !== GIFT_CARD_SLUG &&
-    allowsGlobalSize(product) &&
-    showsSizeSelector(product, sizes.length)
-  ) {
+  if (showsSizeSelector(product, sizes.length)) {
     return sizes.map((s) => ({ label: s.name, price: Number(s.price) }));
   }
   return [];

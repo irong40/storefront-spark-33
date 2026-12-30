@@ -78,17 +78,17 @@ export function CategoriesPanel() {
 
   const upsert = useMutation({
     mutationFn: async () => {
-      const slug = slugify(formData.name);
       if (editId) {
+        // Keep the slug: size pricing, checkout and category links depend on it.
         const { error } = await supabase
           .from("categories")
-          .update({ ...formData, slug })
+          .update(formData)
           .eq("id", editId);
         if (error) throw error;
       } else {
         const { error } = await supabase
           .from("categories")
-          .insert({ ...formData, slug });
+          .insert({ ...formData, slug: slugify(formData.name) });
         if (error) throw error;
       }
     },
@@ -210,7 +210,9 @@ export function CategoriesPanel() {
                   required
                 />
                 <p className="text-xs text-muted-foreground">
-                  Slug: {slugify(formData.name) || "—"}
+                  {editId
+                    ? `Slug: ${categories.find((c) => c.id === editId)?.slug ?? "—"} (stays the same when you rename)`
+                    : `Slug: ${slugify(formData.name) || "—"}`}
                 </p>
               </div>
               <div className="space-y-2">

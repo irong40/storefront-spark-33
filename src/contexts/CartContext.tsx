@@ -13,6 +13,7 @@ import type { Product } from "@/hooks/use-products";
 import { toast } from "sonner";
 import { logger } from "@/lib/logger";
 import { useAuth } from "@/contexts/AuthContext";
+import { reorderRow, type ReorderItem } from "@/lib/reorder";
 
 export interface GiftCardData {
   recipientEmail: string;
@@ -41,16 +42,14 @@ export interface CartItem {
   flavors?: { id: string; name: string }[];
 }
 
-interface ReorderItem {
-  product_id: string;
-  quantity: number;
-}
-
 interface CartContextType {
   items: CartItem[];
   itemCount: number;
   subtotal: number;
   isLoading: boolean;
+  /** The cart could not be loaded, so an empty cart is not really empty. */
+  loadFailed: boolean;
+  retryLoad: () => void;
   isMutating: boolean;
   sessionId: string;
   isOpen: boolean;
@@ -78,6 +77,11 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 const SESSION_KEY = "cart_session";
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+const LOAD_RETRY_DELAYS_MS = [500, 1500];
+const CART_WAIT_MS = 15_000;
+
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
 // RFC 4122 UUID v4 pattern
 const UUID_REGEX =
@@ -179,6 +183,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const { user, isLoading: authLoading } = useAuth();
   const userId = user?.id ?? null;
   const prevUserIdRef = useRef<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  // The current cart load, resolving to the cart id or null if it failed. Adding an
+  // item waits on it instead of dropping the item. Null until sign-in is known.
+  const cartLoadRef = useRef<Promise<string | null> | null>(null);
+  const startLoadRef = useRef<(() => Promise<string | null>) | null>(null);
 
   // Mutex: prevent concurrent mutations from racing each other.
   // All mutation calls enqueue themselves and run sequentially.
@@ -217,7 +226,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // Core fetch: cancels any previous in-flight call via AbortController.
   // The signal is threaded into the Supabase queries where supported.
-  const fetchCartItems = useCallback(async (id: string): Promise<void> => {
+  const fetchCartItems = useCallback(async (id: string, throwOnError = false): Promise<void> => {
     // Cancel the previous in-flight fetch
     if (fetchAbortRef.current) {
       fetchAbortRef.current.abort();
@@ -247,6 +256,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (controller.signal.aborted) return;
 
     if (error) {
+      if (throwOnError) throw error;
       logger.error("Error fetching cart items:", error);
       return;
     }
@@ -420,23 +430,36 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return created;
     }
 
-    async function initCart() {
+    async function initCart(): Promise<string | null> {
       setIsLoading(true);
-      try {
-        const cart = await loadCart();
-        if (cancelled) return;
-        setCartId(cart.id);
-        setCartSessionId(cart.session_id);
-        // Initial load is not debounced — fetch immediately
-        await fetchCartItems(cart.id);
-      } catch (error) {
-        logger.error("Error initializing cart:", error);
-      } finally {
-        if (!cancelled) setIsLoading(false);
+      setLoadFailed(false);
+      for (let attempt = 0; !cancelled; attempt++) {
+        try {
+          const cart = await loadCart();
+          if (cancelled) return null;
+          // Initial load is not debounced — fetch immediately
+          await fetchCartItems(cart.id, true);
+          if (cancelled) return null;
+          setCartId(cart.id);
+          setCartSessionId(cart.session_id);
+          setIsLoading(false);
+          return cart.id;
+        } catch (error) {
+          if (cancelled) return null;
+          if (attempt >= LOAD_RETRY_DELAYS_MS.length) {
+            logger.error("Error initializing cart:", error);
+            setLoadFailed(true);
+            setIsLoading(false);
+            return null;
+          }
+          await wait(LOAD_RETRY_DELAYS_MS[attempt]);
+        }
       }
+      return null;
     }
 
-    initCart();
+    startLoadRef.current = initCart;
+    cartLoadRef.current = initCart();
 
     return () => {
       cancelled = true;
@@ -448,6 +471,33 @@ export function CartProvider({ children }: { children: ReactNode }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId, userId, authLoading]);
+
+  function retryLoad() {
+    if (startLoadRef.current) cartLoadRef.current = startLoadRef.current();
+  }
+
+  // The loaded cart's id. Waits for a load in progress (following it if sign-in
+  // starts a new one) and tries once more if the last load failed.
+  async function waitForCartId(): Promise<string | null> {
+    const deadline = Date.now() + CART_WAIT_MS;
+    let retried = false;
+    while (Date.now() < deadline) {
+      const load = cartLoadRef.current;
+      if (!load) {
+        await wait(100);
+        continue;
+      }
+      const id = await Promise.race([
+        load,
+        wait(deadline - Date.now()).then(() => null),
+      ]);
+      if (load !== cartLoadRef.current) continue;
+      if (id || retried) return id;
+      retried = true;
+      retryLoad();
+    }
+    return null;
+  }
 
   // Enqueue a mutation: waits for any running mutation to complete first,
   // then runs the provided async work, then triggers a debounced re-fetch.
@@ -488,17 +538,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
     selectedFlavorIds: string[] = [],
     dressing?: string,
   ) {
-    if (!cartId) return;
-
     const opKey = `add:${productId}`;
     if (pendingOps.current.has(opKey)) return;
     pendingOps.current.add(opKey);
 
     try {
+      const targetCartId = await waitForCartId();
+      if (!targetCartId) {
+        toast.error(
+          "We couldn't load your cart, so this wasn't added. Check your connection and try again.",
+        );
+        return;
+      }
+
       return await enqueue(
         async () => {
           const insertData: Record<string, unknown> = {
-            cart_id: cartId,
+            cart_id: targetCartId,
             product_id: productId,
             quantity,
             size_id: sizeId || null,
@@ -515,10 +571,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
           toast.success("Added to cart");
           setIsOpen(true);
         },
-        cartId,
+        targetCartId,
         // addItem uses an immediate fetch so the cart drawer opens with fresh data
         { immediate: true },
       );
+    } catch (error) {
+      // A cart holds one row per product (unique cart_id, product_id).
+      if ((error as { code?: string } | null)?.code === "23505") {
+        toast.info(
+          "This is already in your cart. Change the quantity there, or remove it to choose different options.",
+        );
+        setIsOpen(true);
+        return;
+      }
+      logger.error("Error adding to cart:", error);
+      toast.error("We couldn't add this to your cart. Please try again.");
     } finally {
       pendingOps.current.delete(opKey);
     }
@@ -543,6 +610,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
           .eq("id", itemId);
         if (error) throw error;
       }, cartId);
+    } catch (error) {
+      logger.error("Error updating cart quantity:", error);
+      toast.error("We couldn't update the quantity. Please try again.");
     } finally {
       pendingOps.current.delete(opKey);
     }
@@ -569,6 +639,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
         cartId,
         { immediate: true },
       );
+    } catch (error) {
+      logger.error("Error removing cart item:", error);
+      toast.error("We couldn't remove this item. Please try again.");
     } finally {
       pendingOps.current.delete(opKey);
     }
@@ -596,7 +669,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   async function reorderItems(
     orderItems: ReorderItem[],
   ): Promise<{ success: boolean; addedCount: number; skippedCount: number }> {
-    if (!cartId) return { success: false, addedCount: 0, skippedCount: 0 };
+    const targetCartId = await waitForCartId();
+    if (!targetCartId) {
+      return { success: false, addedCount: 0, skippedCount: orderItems.length };
+    }
 
     let addedCount = 0;
     let skippedCount = 0;
@@ -608,29 +684,50 @@ export function CartProvider({ children }: { children: ReactNode }) {
           .map((item) => item.product_id)
           .filter(Boolean);
 
-        const { data: availableProducts } = await supabase
-          .from("products")
-          .select("id, is_available, active")
-          .in("id", productIds)
-          .eq("is_available", true)
-          .eq("active", true);
+        const [products, overrides, sizes, addons] = await Promise.all([
+          supabase
+            .from("products")
+            .select("id, slug, price, category:categories(slug)")
+            .eq("is_available", true)
+            .eq("active", true),
+          supabase
+            .from("product_size_overrides")
+            .select("id, product_id, size_name")
+            .in("product_id", productIds)
+            .eq("active", true),
+          supabase.from("product_sizes").select("id, name").eq("active", true),
+          supabase.from("product_addons").select("id").eq("active", true),
+        ]);
+        const lookupError =
+          products.error || overrides.error || sizes.error || addons.error;
+        if (lookupError) throw lookupError;
 
-        const availableIds = new Set(
-          availableProducts?.map((p) => p.id) || [],
-        );
+        const productById = new Map(products.data.map((p) => [p.id, p]));
+        const availableProductIds = new Set(productById.keys());
+        const activeAddonIds = new Set(addons.data.map((a) => a.id));
 
         for (const item of orderItems) {
-          if (item.product_id && availableIds.has(item.product_id)) {
-            const { error } = await supabase.from("cart_items").insert({
-              cart_id: cartId,
+          const product = productById.get(item.product_id);
+          const row =
+            product &&
+            reorderRow(item, {
+              product,
+              overrides: overrides.data.filter((o) => o.product_id === product.id),
+              sizes: sizes.data,
+              activeAddonIds,
+              availableProductIds,
+            });
+          if (row) {
+            const insertData: Record<string, unknown> = {
+              cart_id: targetCartId,
               product_id: item.product_id,
               quantity: item.quantity,
-              size_id: null,
-              size_override_id: null,
-              addon_ids: [],
-              selected_flavor_ids: [],
               gift_card_data: null,
-            });
+              ...row,
+            };
+            const { error } = await supabase
+              .from("cart_items")
+              .insert(insertData as never);
 
             if (!error) {
               addedCount++;
@@ -646,7 +743,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           setIsOpen(true);
         }
       },
-      cartId,
+      targetCartId,
       { immediate: true },
     );
 
@@ -665,6 +762,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         subtotal,
         sessionId: cartSessionId ?? sessionId,
         isLoading,
+        loadFailed,
+        retryLoad,
         isMutating,
         isOpen,
         openCart: () => setIsOpen(true),

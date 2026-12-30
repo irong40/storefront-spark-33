@@ -90,6 +90,10 @@ export default function Account() {
       .map((item) => ({
         product_id: item.product_id!,
         quantity: item.quantity,
+        size_name: item.size_name,
+        addons: item.addons,
+        selected_flavors: item.selected_flavors,
+        dressing: item.dressing,
       }));
 
     if (itemsToReorder.length === 0) {
@@ -102,13 +106,24 @@ export default function Account() {
       return;
     }
 
-    const result = await reorderItems(itemsToReorder);
+    let result: Awaited<ReturnType<typeof reorderItems>>;
+    try {
+      result = await reorderItems(itemsToReorder);
+    } catch {
+      toast({
+        title: "Reorder Failed",
+        description: "We couldn't reach the menu. Please try again.",
+        variant: "destructive",
+      });
+      setReorderingId(null);
+      return;
+    }
 
     if (result.success) {
       if (result.skippedCount > 0) {
         toast({
           title: "Items Added to Cart",
-          description: `${result.addedCount} item(s) added. ${result.skippedCount} item(s) unavailable.`,
+          description: `${result.addedCount} item(s) added. ${result.skippedCount} item(s) not added. They may be unavailable or already in your cart, or need options chosen on the menu.`,
         });
       } else {
         toast({
@@ -119,7 +134,8 @@ export default function Account() {
     } else {
       toast({
         title: "Reorder Failed",
-        description: "Some products may no longer be available.",
+        description:
+          "Nothing was added. These items may be unavailable or already in your cart, or need options chosen on the menu.",
         variant: "destructive",
       });
     }
