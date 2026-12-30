@@ -670,9 +670,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     orderItems: ReorderItem[],
   ): Promise<{ success: boolean; addedCount: number; skippedCount: number }> {
     const targetCartId = await waitForCartId();
-    if (!targetCartId) {
-      return { success: false, addedCount: 0, skippedCount: orderItems.length };
-    }
+    if (!targetCartId) throw new Error("The cart could not be loaded");
 
     let addedCount = 0;
     let skippedCount = 0;

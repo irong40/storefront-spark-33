@@ -56,7 +56,7 @@ export function CartDrawer() {
           </SheetTitle>
         </SheetHeader>
 
-        {items.length === 0 && (isLoading || loadFailed) ? (
+        {loadFailed || (items.length === 0 && isLoading) ? (
           <CartNotLoaded failed={loadFailed} onRetry={retryLoad} />
         ) : items.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center p-6">

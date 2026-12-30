@@ -974,7 +974,8 @@ export default function Checkout() {
     }
   };
 
-  if (items.length === 0 && (cartLoading || cartLoadFailed)) {
+  // After a failed load, items on screen may belong to a cart this customer can't pay for.
+  if (cartLoadFailed || (items.length === 0 && cartLoading)) {
     return (
       <Layout>
         <div className="container px-4 py-20">

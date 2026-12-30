@@ -112,7 +112,7 @@ export default function Account() {
     } catch {
       toast({
         title: "Reorder Failed",
-        description: "We couldn't reach the menu. Please try again.",
+        description: "We couldn't load your cart or the menu. Please try again.",
         variant: "destructive",
       });
       setReorderingId(null);
