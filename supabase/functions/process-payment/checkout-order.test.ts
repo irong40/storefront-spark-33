@@ -5,6 +5,7 @@ import {
   generateGiftCardCode,
   generateOrderNumber,
   giftCardsToIssue,
+  JUICE_SIZE_CATEGORIES,
   priceCart,
 } from "./checkout-order.ts";
 
@@ -98,4 +99,13 @@ Deno.test("self gift cards and past dates deliver today", () => {
 Deno.test("code and order number formats", () => {
   assert(/^GC-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(generateGiftCardCode()));
   assert(/^ORD-20261104-[A-Z0-9]{4}$/.test(generateOrderNumber(new Date("2026-11-04T15:00:00Z"))));
+});
+
+Deno.test("the site and checkout size the same categories", async () => {
+  const site = await Deno.readTextFile(
+    new URL("../../../src/lib/product-seo.ts", import.meta.url),
+  );
+  const list = site.match(/JUICE_CATEGORY_SLUGS = new Set\(\[([^\]]*)\]/)?.[1] ?? "";
+  const slugs = [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  assertEquals(slugs.sort(), [...JUICE_SIZE_CATEGORIES].sort());
 });

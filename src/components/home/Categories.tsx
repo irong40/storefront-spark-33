@@ -5,7 +5,7 @@ import { Cherry, Zap, Flame, RefreshCw, Gift, Package } from "lucide-react";
 
 const categoryIcons: Record<string, React.ReactNode> = {
   "fruit-blends": <Cherry className="h-8 w-8" />,
-  "energy-immunity-boosters": <Zap className="h-8 w-8" />,
+  "energy-immunity-booster": <Zap className="h-8 w-8" />,
   "detox-fat-burners": <Flame className="h-8 w-8" />,
   subscriptions: <RefreshCw className="h-8 w-8" />,
   "gift-cards": <Gift className="h-8 w-8" />,
