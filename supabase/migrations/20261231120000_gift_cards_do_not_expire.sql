@@ -29,8 +29,13 @@ update public.products
 -- Nothing bills the card again, so there is nothing to cancel.
 update public.products
    set features = array_replace(features, 'Cancel anytime', 'One payment, does not renew by itself')
- where slug = '3-pack-subscription';
+ where slug in ('3-pack-subscription', 'wellness-shot-subscription');
+
+update public.categories
+   set description = 'Weekly and monthly pickup plans, one payment each'
+ where slug = 'subscriptions'
+   and description = 'Save with recurring pickup plans';
 
 -- Undo: restore the one-year line below in set_gift_card_code(), and swap the
--- two array_replace() arguments.
+-- two array_replace() arguments and the two category descriptions.
 --   new.expires_at := now() + interval '1 year';

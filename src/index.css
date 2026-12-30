@@ -227,7 +227,12 @@
 
 /* WCAG 2.2.2: the moving banners stop on request or when the device asks for
    less motion. See src/hooks/use-motion-paused.ts. */
-.motion-paused .animate-scroll,
-.motion-paused .animate-marquee {
+.motion-paused .animate-scroll {
   animation-play-state: paused;
+}
+
+/* Its first frame is off-screen, so a paused banner shows its whole message instead. */
+.motion-paused .animate-marquee {
+  animation: none;
+  white-space: normal;
 }
