@@ -12,6 +12,7 @@ import type { Json } from "@/integrations/supabase/types";
 import type { Product } from "@/hooks/use-products";
 import { toast } from "sonner";
 import { logger } from "@/lib/logger";
+import { SESSION_KEY, getSessionId } from "@/lib/cart-session";
 import { useAuth } from "@/contexts/AuthContext";
 import { reorderRow, type ReorderItem } from "@/lib/reorder";
 
@@ -75,60 +76,10 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const SESSION_KEY = "cart_session";
-const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
-
 const LOAD_RETRY_DELAYS_MS = [500, 1500];
 const CART_WAIT_MS = 15_000;
 
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
-
-// RFC 4122 UUID v4 pattern
-const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-function isValidUUID(value: string): boolean {
-  return UUID_REGEX.test(value);
-}
-
-interface StoredSession {
-  id: string;
-  created: number;
-}
-
-function getSessionId(): string {
-  try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (raw) {
-      const parsed: unknown = JSON.parse(raw);
-      if (
-        parsed !== null &&
-        typeof parsed === "object" &&
-        "id" in parsed &&
-        "created" in parsed &&
-        typeof (parsed as StoredSession).id === "string" &&
-        typeof (parsed as StoredSession).created === "number" &&
-        isValidUUID((parsed as StoredSession).id) &&
-        Date.now() - (parsed as StoredSession).created < SESSION_TTL_MS
-      ) {
-        return (parsed as StoredSession).id;
-      }
-    }
-  } catch {
-    // Corrupted JSON — fall through to create a new session
-  }
-
-  // Generate a fresh session
-  const uuid = typeof crypto.randomUUID === "function"
-    ? crypto.randomUUID()
-    : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-        const r = (Math.random() * 16) | 0;
-        return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
-      });
-  const session: StoredSession = { id: uuid, created: Date.now() };
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  return session.id;
-}
 
 // Type that matches the shape of the product join in the cart_items select.
 // Supabase returns a single object (not an array) for to-one foreign-key joins.
